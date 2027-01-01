@@ -1,0 +1,8 @@
+node_modules
+.npm-run-cache
+dist
+.checks
+.env
+.env.*
+!.env.example
+*.log

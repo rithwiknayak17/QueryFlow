@@ -1,0 +1,29 @@
+# QueryFlow
+
+QueryFlow visualizes SQLite queries step by step. Compare input and output tables, follow rows through joins and filters, and inspect SQLite's query plan.
+
+## Quick start
+
+Install Node.js 24 or later, then run these commands from the project folder.
+
+```sh
+npm ci
+npm run build
+```
+
+Open the generated `dist/QueryFlow.html` in Chrome. This standalone file bundles the SQLite engine, editor, icons and fonts. It works offline without a server.
+
+Choose an example or write SQLite in the editor. Use Ctrl+Enter (⌘+Enter on Mac) to run. Select a clause or press Play. Click an input or output heading to inspect rows. **View final result** includes a CSV export and SQLite's query plan when available.
+
+## Execution model
+
+- SQLite runs the submitted SQL in a web worker. The final result comes from the submitted statement. All statements in a script run in order, and the last statement is visualized.
+- The logical sequence uses additional SQLite queries for the outer clauses. For grouped results, `group_size` counts the rows contributing to each group. Subqueries run inside their containing expressions. These tables illustrate SQL semantics. The optimizer may use a different physical order.
+- Lines match displayed values, including matching prefixes for joins and verified group sizes for simple groups. A general arrow appears when row correspondence is unclear. Unordered rows and ties may differ across executions.
+- Unsupported decompositions fall back to the plan and result. Common single-table writes include snapshots from immediately before and after the statement. SQL scripts with incomplete transactions or errors leave the stored database unchanged.
+- The main database is saved in IndexedDB when browser storage is available. Use **Edit data → Reset data** to restore the sample. Open the same file in the same browser profile to return to your data. Temporary objects last one run.
+- Each diagram previews eight rows. Expanded tables and CSV export include the first 5,000 rows per step. The data editor loads the first 500 rows per table. Execution stops after 30 seconds.
+
+## Development
+
+Use Node.js 24 or later with npm. Run `npm ci`, then `npm run dev`. Run `npm test` for the SQLite tests and `npm run build` for type checking and bundling. The build generates a site in `dist` and a self-contained copy in `dist/QueryFlow.html`. Run `node tests/browser.mjs` after building to exercise the standalone file in an offline, temporary Chrome profile.

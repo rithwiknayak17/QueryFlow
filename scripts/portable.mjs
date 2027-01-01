@@ -1,0 +1,23 @@
+// Make the built site usable from file:// with no local server or network access.
+import {readFileSync,readdirSync,writeFileSync} from 'node:fs'
+const dir='dist/assets/'
+const files=readdirSync(dir)
+const read=name=>readFileSync(dir+name,'utf8')
+const url=(mime,bytes)=>'data:'+mime+';base64,'+bytes.toString('base64')
+const fileURL=(mime,name)=>url(mime,readFileSync(dir+name))
+const wasm=files.find(f=>f.endsWith('.wasm'))
+const worker=files.find(f=>f.startsWith('db.worker-'))
+const inner=read(worker).replace('new URL("'+wasm+'",import.meta.url).href',()=>JSON.stringify(fileURL('application/wasm',wasm)))
+if(inner.includes(wasm))throw Error('Unresolved SQLite WASM')
+const js=read(files.find(f=>/^index-.*\.js$/.test(f)))
+  .replace('import.meta.url),{type:"module"}','import.meta.url),{type:"classic"}')
+  .replace('new URL("'+worker+'",import.meta.url).href',()=>'URL.createObjectURL(new Blob(['+JSON.stringify(inner)+'],{type:"text/javascript"}))')
+  .replace(/import\("\.\/([^"]+\.js)"\)/g,(_,filename)=>'import("'+fileURL('text/javascript',filename)+'")')
+if(js.includes(worker))throw Error('Unresolved database worker')
+const icon=url('image/svg+xml',readFileSync('dist/mark.svg'))
+const style=read(files.find(f=>f.endsWith('.css'))).replace(/url\(\.\/([^)]+)\)/g,(_,f)=>'url('+fileURL(f.endsWith('2')?'font/woff2':'font/woff',f)+')')
+const html=readFileSync('dist/index.html','utf8')
+  .replace(/<script type="module"[^>]*><\/script>/,()=>'<script type="module">'+js.replace(/<\/script/gi,'<\\/script')+'</script>')
+  .replace(/<link rel="stylesheet"[^>]+>/,()=>'<style>'+style+'</style>')
+  .replaceAll('./mark.svg',icon)
+writeFileSync('dist/QueryFlow.html',html)
