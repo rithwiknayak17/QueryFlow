@@ -56,6 +56,11 @@ function scan(sql:string){
   }
   return words
 }
+export function statementVerb(sql:string){
+  const tokens=scan(sql).filter(t=>t.w!==';')
+  if(tokens[0]?.w==='WITH')return tokens.find(t=>['SELECT','DELETE','INSERT','UPDATE','REPLACE','VALUES'].includes(t.w))?.w
+  return tokens[0]?.w
+}
 const compact=(s:string)=>s.trim().replace(/\s+/g,' ')
 const short=(s:string)=>compact(s).length>90?compact(s).slice(0,87)+'…':compact(s)
 function logical(db:Database,sql:string,result:Grid,base:number,plan:Grid):Step[]{

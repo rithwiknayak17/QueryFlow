@@ -9,13 +9,14 @@ import Visual,{type Preview} from './Visual'
 import {Guide,Results,EditData,Modal} from './Dialogs'
 import {PasteQuestion,PracticeData,QuestionBar,type Session} from './PracticeUI'
 import {generatePractice} from './practice'
+import type {Feedback} from './checker'
 import {examples} from './examples'
 import {rowCount,type Run,type Grid,type Table,type Edit} from './engine'
 import './styles.css'
 import './practice.css'
 
 type Dialog={kind:'guide'|'question'|'restore'}|{kind:'data',name:string}|{kind:'result',title:string,data:Grid,final?:boolean}
-type Request={sql?:string,edits?:Edit[],reset?:boolean,workspace?:'practice'|'current',question?:string}
+type Request={sql?:string,edits?:Edit[],reset?:boolean,workspace?:'practice'|'current',question?:string,check?:{question:string,index:number,sql:string}}
 type Drafts=Pick<Session,'id'|'index'|'drafts'> & {active:boolean}
 const draftKey='queryflow-practice'
 function savedDrafts():Drafts|undefined{
@@ -31,6 +32,8 @@ function App(){
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[editError,setEditError]=useState('')
   const [copied,setCopied]=useState(false),[notice,notify]=useState('')
   const [session,setSession]=useState<Session>()
+  const [checking,setChecking]=useState(false),[feedback,setFeedback]=useState<Feedback>()
+  const revision=useRef(0)
   const [initialDrafts]=useState(savedDrafts)
   const saved=useRef<Drafts|undefined>(initialDrafts)
   const original=useRef({sql:examples[0][1],last:'',index:0,run:undefined as Run|undefined})
@@ -44,17 +47,24 @@ function App(){
   function cancel(){
     worker.current?.terminate()
     worker.current=null
+    setChecking(false)
     setBusy(false)
     window.clearTimeout(timer.current)
   }
   function send(req:Request,position=0){
+    const submitted=revision.current
+    setChecking(!!req.check);setFeedback(undefined)
     if(worker.current===null)worker.current=new Worker(new URL('./db.worker.ts',import.meta.url),{type:'module'})
     setBusy(true);play(false);setError('');setEditError('');setMenu(false)
     const practice=req.workspace?req.workspace==='practice':!!session
     const editing=!!(req.edits||req.reset)
     function fail(message:string){
       setBusy(false);window.clearTimeout(timer.current)
-      if(req.workspace==='practice'&&!modal){
+      if(req.check){
+        setChecking(false)
+        if(submitted===revision.current)setFeedback({status:'ungraded',message,hints:[]})
+      }
+      else if(req.workspace==='practice'&&!modal){
         saved.current=undefined
         localStorage.removeItem(draftKey)
         notify(message)
@@ -65,8 +75,14 @@ function App(){
       else{setError(message);setRun(undefined)}
     }
     timer.current=window.setTimeout(()=>{cancel();fail('Execution exceeded 30 seconds. Try a smaller input or add a LIMIT.')},30000)
-    worker.current.onmessage=({data}:{data:{run?:Run,tables:Table[],error?:string,storageError?:boolean,question?:string,id?:string}})=>{
+    worker.current.onmessage=({data}:{data:{run?:Run,tables:Table[],feedback?:Feedback,error?:string,storageError?:boolean,question?:string,id?:string}})=>{
       window.clearTimeout(timer.current)
+      if(req.check){
+        if(data.error){fail(data.error);return}
+        setChecking(false);setBusy(false)
+        if(submitted===revision.current)setFeedback(data.feedback)
+        return
+      }
       if(data.tables&&!req.workspace)setTables(data.tables)
       if(data.error){fail(data.error);return}
       setBusy(false)
@@ -121,6 +137,8 @@ function App(){
   const edit=(name=tables[0]?.name)=>{setEditError('');open({kind:'data',name})}
   const preview:Preview=(title,data,final)=>open({kind:'result',title,data:final?run!.steps.at(-1)!.data:data,final})
   const change=(s:string)=>{
+    revision.current++
+    setFeedback(undefined)
     setSQL(s);play(false)
     setSession(current=>{
       if(!current||current.drafts[current.index]===s)return current
@@ -131,6 +149,7 @@ function App(){
   }
   function goToQuestion(i:number){
     if(!session||busy)return
+    setFeedback(undefined)
     setSession({...session,index:i});setSQL(session.drafts[i]??'')
     setRun(undefined);setIndex(0);setError('');play(false)
   }
@@ -182,9 +201,10 @@ function App(){
         </section>
       </aside>
       <div className="workspace">
-        {session&&<QuestionBar session={session} go={goToQuestion} busy={busy} restore={()=>{setEditError('');open({kind:'restore'})}}/>}
+        {session&&<QuestionBar session={session} go={goToQuestion} busy={busy} restore={()=>{setEditError('');open({kind:'restore'})}}
+          feedback={feedback} checking={checking} check={sql.trim()?()=>send({check:{question:session.question,index:session.index,sql}}):undefined}/>}
         {dirty&&run&&<div className="stale">Showing the previous run. <button onClick={execute} disabled={busy}>Run updated query <ArrowRight size={14}/></button></div>}
-        {run?<Visual run={run} index={index} go={setIndex} playing={playing} play={play} preview={preview}/>:session&&!error&&!busy?<PracticeData session={session} tables={tables} edit={edit}/>:<section className="panel placeholder">
+        {run?<Visual run={run} index={index} go={setIndex} playing={playing} play={play} preview={preview}/>:session&&!error&&(!busy||checking)?<PracticeData session={session} tables={tables} edit={edit}/>:<section className="panel placeholder">
           {error?<><CircleAlert className="error"/><h2>Query error</h2><code>{error}</code><p>Check the statement and available columns, then run it again.</p></>:busy?<><LoaderCircle className="spin"/>Running SQLite…</>:<><SquareTerminal/><h2>Ready to visualize</h2><p>Run your query to see the execution steps.</p></>}
         </section>}
       </div>

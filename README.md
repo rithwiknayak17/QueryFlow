@@ -34,6 +34,14 @@ Choose **Preview tables** to check the sample rows, keys and types. **Create pra
 
 The generator runs locally and saves one practice set in your browser. It recognizes `TABLE(column, ...)` notation, simple type hints, and common key names. For best results, give related keys the same name. It uses naming rules and clues from the question to make synthetic rows. Check the preview and use **Edit rows** for conditions it missed. Include explicit definitions even when the question also contains prose. Pasted text is never run as SQL.
 
+### Check an answer
+
+Write one statement for the selected question and choose **Check answer**. Use **Show hint** and **Next hint** for clues without seeing solution SQL or expected rows. **Run query** still visualizes your statement and applies any writes to the practice database.
+
+The checker runs SQLite locally on fresh copies of the original generated data and a second dataset with changed relationships, ties or boundary values. Your edits and earlier deletions have no effect on grading. It compares values and duplicates, allows aliases and different row orders, and checks the remaining records for a deletion. A passing query could still fail on other inputs.
+
+Grading recognizes the five bank exercises, the student examples above and common single-table questions such as “Count students” or “List names of students with age at least 20”. For the bank exercise, the highest deposit means the highest individual account balance. You can choose any one city present in the generated branches for the deletion. Other wording may get a SQLite execution check only. QueryFlow explicitly labels those attempts as ungraded.
+
 ## Execution model
 
 - SQLite runs the submitted SQL in a web worker. The final result comes from the submitted statement. All statements in a script run in order, and the last statement is visualized.

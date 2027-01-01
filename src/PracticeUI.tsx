@@ -1,5 +1,6 @@
 import {useState} from 'react'
-import {ArrowLeft,ArrowRight,BookOpenText,ChevronLeft,ChevronRight,ClipboardPaste,Database,FileText,KeyRound,Link2,LockKeyhole,Pencil,RotateCcw,Table2} from 'lucide-react'
+import {ArrowLeft,ArrowRight,BookOpenText,ChevronLeft,ChevronRight,CircleCheck,CircleHelp,ClipboardPaste,Database,FileText,KeyRound,Lightbulb,Link2,ListChecks,LockKeyhole,Pencil,RotateCcw,Table2} from 'lucide-react'
+import type {Feedback} from './checker'
 import {bankExample} from './bankExample'
 import {generatePractice,type Practice,type Relation} from './practice'
 import {Modal} from './Dialogs'
@@ -82,7 +83,30 @@ export function PasteQuestion({saved,active,close,create,resume,busy,error}:{
   </Modal>
 }
 
-export function QuestionBar({session,go,restore,busy}:{session:Session,go:(i:number)=>void,restore:()=>void,busy:boolean}){
+type CheckProps={busy:boolean,checking:boolean,feedback?:Feedback,check?():void}
+function AnswerCheck({busy,checking,feedback,check}:CheckProps){
+  const [shown,reveal]=useState(0)
+  return <div className="answer-check">
+    <div className="check-row">
+      <button className="secondary check-answer" disabled={busy||!check} onClick={()=>{reveal(0);check?.()}}>
+        <ListChecks size={17}/>{checking?'Checking…':'Check answer'}
+      </button>
+      <span role="status" className={'check-status '+(feedback?.status??'')}>
+        {feedback?.status==='pass'?<CircleCheck size={16}/>:feedback&&<CircleHelp size={16}/>}
+        {feedback?.message??'Tests on fresh copies. Your rows stay unchanged.'}
+      </span>
+      {feedback&&shown<feedback.hints.length&&<button className="edit reveal-hint" onClick={()=>reveal(shown+1)}>
+        <Lightbulb size={15}/>{shown?'Next hint':'Show hint'}
+      </button>}
+    </div>
+    <div aria-live="polite">
+      {feedback?.hints.slice(0,shown).map((hint,i)=><div className="check-hint" key={hint}><strong>Hint {i+1}</strong>{hint}</div>)}
+    </div>
+  </div>
+}
+
+export function QuestionBar({session,go,restore,...props}:CheckProps & {session:Session,go:(i:number)=>void,restore:()=>void}){
+  const {busy}=props
   const [full,show]=useState(false)
   const {practice:{tasks},question,index}=session
   return <section className="panel task">
@@ -95,7 +119,7 @@ export function QuestionBar({session,go,restore,busy}:{session:Session,go:(i:num
       <button className="edit" onClick={()=>show(true)}><FileText size={14}/>Full question</button>
       <button className="reset" disabled={busy} onClick={restore}><RotateCcw size={14}/>Restore rows</button>
     </div>
-    {tasks[index]&&<p>{tasks[index]}</p>}
+    {tasks[index]&&<><p>{tasks[index]}</p><AnswerCheck {...props}/></>}
     {full&&<Modal title="Full question" icon={<FileText/>} close={()=>show(false)}><div className="guide">
       <div className="original-question">{question}</div>
       {session.practice.notes.map(note=><p className="assumption" key={note}>{note}</p>)}

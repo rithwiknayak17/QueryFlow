@@ -3,6 +3,7 @@ import wasm from 'sql.js/dist/sql-wasm.wasm?url'
 import {catalog,execute,type Edit} from './engine'
 import {seed} from './examples'
 import {generatePractice,installPractice} from './practice'
+import {checkAnswer} from './checker'
 
 const engine=init({locateFile:()=>wasm})
 type Snapshot={bytes:Uint8Array,question?:string,id?:string}
@@ -27,10 +28,15 @@ async function persist(slot:Slot,value?:Snapshot){
     }
   })
 }
-self.onmessage=async ({data}:{data:{sql?:string,edits?:Edit[],reset?:boolean,practice?:boolean,question?:string}})=>{
+self.onmessage=async ({data}:{data:{sql?:string,edits?:Edit[],reset?:boolean,practice?:boolean,question?:string,check?:{question:string,index:number,sql:string}}})=>{
   const slot:Slot=data.practice?'practice':'current'
   try{
     const SQL=await engine
+    if(data.check){
+      const {question,index,sql}=data.check
+      self.postMessage({feedback:checkAnswer(SQL,question,index,sql)})
+      return
+    }
     let storageError=false
     const snapshot=snapshots[slot]??=await persist(slot).catch(()=>{storageError=true;return undefined})
     const question=data.question??snapshot?.question
@@ -57,6 +63,10 @@ self.onmessage=async ({data}:{data:{sql?:string,edits?:Edit[],reset?:boolean,pra
       self.postMessage({run,tables,storageError,question,id})
     }finally{db.close()}
   }catch(e){
+    if(data.check){
+      self.postMessage({error:'Could not build the test data for this question.'})
+      return
+    }
     // A failed script never replaces the saved snapshot. Show the original schema.
     let tables
     const snapshot=snapshots[slot]

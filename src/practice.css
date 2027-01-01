@@ -39,6 +39,18 @@
 .practice-count {font-size:12px;font-weight:500;color:var(--muted)}
 .key-info .edit {margin-left:auto}
 .task p {line-height:1.6;overflow-wrap:anywhere;max-height:140px;overflow:auto;color:var(--text)}
+.answer-check {margin-top:3px;padding-top:11px;border-top:1px solid var(--softline)}
+.editor .cm-editor:not(.cm-focused) .cm-tooltip-autocomplete {display:none}
+.check-row,.check-status,.check-hint {display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.5}
+.check-answer {color:var(--blue);background:var(--wash);border-color:var(--pale);font-weight:600;flex-shrink:0}
+.check-answer:not(:disabled):hover {background:var(--pale)}
+.check-status {color:var(--muted);font-size:12px;gap:7px;flex:1}
+.check-status.pass,.check-status.retry,.check-status.ungraded {font-weight:550;color:var(--text);font-size:13px}
+.check-status.pass svg {color:var(--green)}
+.check-status.retry svg {color:var(--number)}
+.reveal-hint {margin:0}
+.check-hint {align-items:baseline;padding:9px 12px;margin-top:8px;background:var(--wash);color:var(--text);border-radius:8px}
+.check-hint strong {white-space:nowrap;color:var(--blue);font-size:12px}
 .original-question {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8}
 .practice-data {flex:1;overflow:hidden}
 .practice-data>p {margin:17px 22px 0}
@@ -70,6 +82,9 @@ p.assumption {color:var(--text);background:var(--wash);padding:9px 13px;border-r
   main:has(.task) .visual {min-height:620px}
 }
 @media(max-width:760px){
+  .check-row {flex-wrap:wrap;gap:8px}
+  .check-row:has(.reveal-hint) .check-status {order:1;flex-basis:100%}
+  .reveal-hint {margin-left:auto}
   .nav .online,.guidebtn span {display:none}
   .navright {gap:15px}
   .task {padding:12px 14px}
