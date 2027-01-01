@@ -1,5 +1,5 @@
 import {useLayoutEffect,useRef} from 'react'
-import {EditorView, Decoration, lineNumbers, keymap, drawSelection, highlightSpecialChars} from '@codemirror/view'
+import {EditorView, Decoration, lineNumbers, keymap, drawSelection, highlightSpecialChars,placeholder} from '@codemirror/view'
 import {EditorState,Compartment} from '@codemirror/state'
 import {sql,SQLite} from '@codemirror/lang-sql'
 import {defaultKeymap,history,historyKeymap,indentWithTab} from '@codemirror/commands'
@@ -21,7 +21,7 @@ export default function Editor({value,onChange,step,tables,run}:{value:string,on
   execute.current=run
   useLayoutEffect(()=>{
     const editor=new EditorView({parent:container.current!,state:EditorState.create({doc:value,extensions:[
-      history(),lineNumbers(),drawSelection(),highlightSpecialChars(),bracketMatching(),closeBrackets(),autocompletion(),syntaxHighlighting(colors),
+      history(),lineNumbers(),drawSelection(),highlightSpecialChars(),bracketMatching(),closeBrackets(),autocompletion(),syntaxHighlighting(colors),placeholder('Write your SQL here…'),
       language.of([]),focus.of([]),
       EditorView.contentAttributes.of({'aria-label':'SQL query',spellcheck:'false'}),
       keymap.of([{key:'Mod-Enter',run:()=>{execute.current();return true}},...closeBracketsKeymap,...completionKeymap,...defaultKeymap,...historyKeymap,indentWithTab]),

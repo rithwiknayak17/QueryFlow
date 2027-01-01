@@ -17,6 +17,23 @@ Open the generated `dist/QueryFlow.html` in Chrome. This standalone file bundles
 
 Choose an example or write SQLite in the editor. Use Ctrl+Enter (⌘+Enter on Mac) to run. Select a clause or press Play. Click an input or output heading to inspect rows. **View final result** includes a CSV export and SQLite's query plan when available.
 
+## Practice with a question
+
+Choose **Paste question** and paste a textbook schema with numbered exercises, or choose **Try bank example**. For example, try this exercise.
+
+```text
+STUDENT(Student_id, Name, Age)
+COURSE(Course_id, Title)
+ENROLLMENT(Student_id, Course_id)
+
+1. Which students are enrolled in more than one course?
+2. Which courses have no students?
+```
+
+Choose **Preview tables** to check the sample rows, keys and types. **Create practice database** opens a blank SQL editor. Use the arrows to move between questions. Each question has its own draft and all questions use the same database. **Restore rows** rebuilds the practice data without clearing your drafts. **Exit practice** returns to your main database. To return later, use **Paste question → Resume practice**.
+
+The generator runs locally and saves one practice set in your browser. It recognizes `TABLE(column, ...)` notation, simple type hints, and common key names. For best results, give related keys the same name. It uses naming rules and clues from the question to make synthetic rows. Check the preview and use **Edit rows** for conditions it missed. Include explicit definitions even when the question also contains prose. Pasted text is never run as SQL.
+
 ## Execution model
 
 - SQLite runs the submitted SQL in a web worker. The final result comes from the submitted statement. All statements in a script run in order, and the last statement is visualized.
@@ -28,6 +45,6 @@ Choose an example or write SQLite in the editor. Use Ctrl+Enter (⌘+Enter on Ma
 
 ## Development
 
-Use Node.js 24 or later with npm. Run `npm ci`, then `npm run dev`. Run `npm test` for the SQLite tests and `npm run build` for type checking and bundling. The build generates a site in `dist` and a self-contained copy in `dist/QueryFlow.html`. Run `node tests/browser.mjs` after building to exercise the standalone file in an offline, temporary Chrome profile.
+Use Node.js 24 or later with npm. Run `npm ci`, then `npm run dev`. Run `npm test` for the SQLite tests and `npm run build` for type checking and bundling. The build generates a site in `dist` and a self-contained copy in `dist/QueryFlow.html`. After building, run `node tests/browser.mjs` and `node tests/practice-browser.mjs` to exercise the standalone file in temporary Chrome profiles.
 
 Each push to `main` runs the tests and production build in GitHub Actions. When both pass, GitHub Pages publishes the contents of `dist`.

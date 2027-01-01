@@ -1,0 +1,100 @@
+.import-btn {
+  color:var(--blue);
+  border:1px solid color-mix(in srgb,var(--blue) 19%,var(--panel));
+  background:var(--wash);
+  border-radius:8px;
+  height:35px;
+  padding:0 13px;
+  font-weight:570;
+}
+.import-btn:hover { background:var(--pale); border-color:var(--path) }
+.import-body {padding:20px 24px; overflow-y:auto}
+.import-body p,.practice-data>p,.private-note {font-size:13px;line-height:1.65;color:var(--muted)}
+.input-title,.private-note,.task-head,.task-head h3,.task-buttons,.relation-tabs,.key-info,.key-info span,.relation-browser th div {
+  display:flex;align-items:center;gap:8px;
+}
+.input-title {justify-content:space-between;margin:16px 0 8px;font-weight:600;font-size:13px}
+.import-body textarea {
+  display:block;
+  width:100%;resize:vertical;min-height:145px;max-height:44vh;
+  font:13px/1.75 var(--mono);
+  padding:14px 16px;color:var(--ink);
+  background:var(--subtle);border:1px solid var(--line);border-radius:10px;
+}
+.import-body textarea:focus {outline:2px solid var(--pale);border-color:var(--blue)}
+.import-body textarea::placeholder,.editor .cm-placeholder {color:var(--quiet)}
+.private-note {font-size:12px;margin-top:12px}
+.import-summary {margin-bottom:5px;color:var(--text)}
+.import-summary b {color:var(--ink);font-weight:650}
+.import-body .error,.import-body .replacement {margin-top:15px}
+.import-body .replacement {font-size:12px;color:var(--text)}
+.task {padding:14px 20px;gap:8px}
+.task-head {gap:14px}
+.task-head h3 {white-space:nowrap}
+.task-head h3 svg {color:var(--blue)}
+.task-buttons {gap:5px}
+.task-buttons button {border:1px solid var(--line);width:27px;height:27px}
+.task-head .edit {margin-left:auto}
+.task-head .reset {margin-right:0}
+.practice-count {font-size:12px;font-weight:500;color:var(--muted)}
+.key-info .edit {margin-left:auto}
+.task p {line-height:1.6;overflow-wrap:anywhere;max-height:140px;overflow:auto;color:var(--text)}
+.original-question {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8}
+.practice-data {flex:1;overflow:hidden}
+.practice-data>p {margin:17px 22px 0}
+p.assumption {color:var(--text);background:var(--wash);padding:9px 13px;border-radius:8px;font-size:13px;margin-top:12px}
+.practice-data .relation-browser {margin:0 22px 20px}
+.relation-browser {min-width:0}
+.relation-tabs {margin:18px 0 0;gap:6px;overflow:auto}
+.relation-tabs button {
+  padding:11px 12px;border-radius:8px 8px 0 0;
+  font-size:12px;font-weight:600;gap:7px;color:var(--muted);
+}
+.relation-tabs button span {font-size:11px;font-weight:500}
+.relation-tabs button[aria-pressed=true] {color:var(--blue);background:var(--pale)}
+.relation-browser .gridwrap {border:1px solid var(--line);border-radius:0 9px 9px 9px;max-height:48vh}
+.import-body .relation-browser .gridwrap {max-height:32vh}
+.relation-browser th {padding-block:10px;border-top:0;color:var(--text)}
+.relation-browser th small {display:block;font:10px/1.4 var(--mono);color:var(--muted);margin-top:4px}
+.relation-browser th svg,.key-info svg {color:var(--blue)}
+.relation-browser tr:hover td {background:var(--wash)}
+.key-info {flex-wrap:wrap;gap:10px 18px;margin-top:12px;font-size:12px;color:var(--muted)}
+.key-info span {overflow-wrap:anywhere}
+.key-info:empty {margin:0}
+@media(max-width:960px){
+  .workspace:has(.practice-data) {min-height:0}
+  main:has(.task) {display:flex;flex-direction:column}
+  main:has(.task) .workspace {display:contents}
+  .task {order:-1}
+  main:has(.task) .query {flex:none}
+  main:has(.task) .visual {min-height:620px}
+}
+@media(max-width:760px){
+  .nav .online,.guidebtn span {display:none}
+  .navright {gap:15px}
+  .task {padding:12px 14px}
+  .task-head {flex-wrap:wrap;gap:6px 10px}
+  .task-head h3 {font-size:14px}
+  .task-head .edit,.task-head .reset {padding:0;font-size:12px}
+  .task p {font-size:13px}
+  .practice-data .relation-browser {margin:0 12px 12px}
+  .practice-data>p {margin-inline:12px}
+  .import-body {padding:14px}
+  .import-body textarea {font-size:12px;padding:10px}
+  .input-title {flex-wrap:wrap}
+}
+@media(max-width:485px){
+  .task-head .edit {margin:0}
+  .task-buttons {margin-left:auto}
+  .task-head .reset {margin-left:auto}
+  .task-head:has(.task-buttons) h3 {flex:1 0 60%}
+  .import-btn {padding:0 8px;height:32px;gap:5px;font-size:12px}
+  .navright {gap:12px}
+  .nav .brand {font-size:17px}
+  .nav .brand img {width:24px}
+}
+@media(max-width:365px){
+  .import-btn svg {display:none}
+  .nav {padding:0 8px}
+  .navright {gap:8px}
+}
