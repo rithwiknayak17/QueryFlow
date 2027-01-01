@@ -1,5 +1,7 @@
 # QueryFlow
 
+[Open QueryFlow in your browser](https://rithwiknayak17.github.io/QueryFlow/)
+
 QueryFlow visualizes SQLite queries step by step. Compare input and output tables, follow rows through joins and filters, and inspect SQLite's query plan.
 
 ## Quick start
@@ -27,3 +29,5 @@ Choose an example or write SQLite in the editor. Use Ctrl+Enter (⌘+Enter on Ma
 ## Development
 
 Use Node.js 24 or later with npm. Run `npm ci`, then `npm run dev`. Run `npm test` for the SQLite tests and `npm run build` for type checking and bundling. The build generates a site in `dist` and a self-contained copy in `dist/QueryFlow.html`. Run `node tests/browser.mjs` after building to exercise the standalone file in an offline, temporary Chrome profile.
+
+Each push to `main` runs the tests and production build in GitHub Actions. When both pass, GitHub Pages publishes the contents of `dist`.
